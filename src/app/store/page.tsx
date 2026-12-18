@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Stat } from "@/components/Stat";
 import { StatusBadge } from "@/components/StatusBadge";
+import { EmptyTableRow } from "@/components/EmptyTableRow";
 import { formatDate, daysAgo } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -119,11 +120,12 @@ export default async function StoreDashboard() {
                   </tr>
                 ))}
                 {recent.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="td py-8 text-center text-[var(--color-ink-muted)]">
-                      No records yet — chemists can submit them from their dashboard.
-                    </td>
-                  </tr>
+                  <EmptyTableRow
+                    colSpan={4}
+                    icon={ClipboardList}
+                    title="No records yet"
+                    hint="Records submitted by chemists will appear here."
+                  />
                 )}
               </tbody>
             </table>

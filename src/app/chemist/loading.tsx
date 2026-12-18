@@ -1,10 +1,5 @@
-import { CardsSkeleton, TableSkeleton } from "@/components/Skeleton";
+import { DashboardSkeleton } from "@/components/Skeleton";
 
 export default function Loading() {
-  return (
-    <div className="space-y-6">
-      <CardsSkeleton count={2} />
-      <TableSkeleton />
-    </div>
-  );
+  return <DashboardSkeleton stats={2} actions={1} sidebarCards={2} />;
 }

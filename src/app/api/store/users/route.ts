@@ -8,6 +8,7 @@ import { createStoreUserSchema, parseBody } from "@/lib/validations";
 import { hashPassword } from "@/lib/auth/password";
 import { createSetupToken } from "@/lib/auth/setup-token";
 import { audit } from "@/lib/audit";
+import { assertSeatAvailable } from "@/lib/seats";
 import { newId, randomBytes } from "@/lib/crypto";
 
 export async function GET() {
@@ -72,6 +73,8 @@ export async function POST(req: NextRequest) {
       .where(and(eq(storeMembers.storeId, t.storeId), eq(storeMembers.userId, userId)))
       .limit(1);
     if (existing[0]) throw new HttpError(409, "User is already a member of this store");
+
+    await assertSeatAvailable(t.store, t.storeId);
 
     // Member status follows the user's global state — same rule as store
     // creation: only users who never set a password stay "invited".

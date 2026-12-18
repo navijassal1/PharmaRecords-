@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2, ShieldCheck } from "lucide-react";
+import { AuthShell } from "@/components/AuthShell";
 
 export default function MfaPage() {
   const router = useRouter();
@@ -29,20 +31,17 @@ export default function MfaPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-600)] text-xl font-bold text-white">
-            M
-          </div>
-          <h1 className="text-xl font-semibold text-[var(--color-ink)]">
-            Two-factor authentication
-          </h1>
-          <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-            Enter the 6-digit code from your authenticator app
-          </p>
+    <AuthShell
+      title="Two-factor authentication"
+      subtitle="Enter the 6-digit code from your authenticator app."
+    >
+      <form onSubmit={onSubmit} className="space-y-4">
+        <div className="flex justify-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-brand-50)] text-[var(--color-brand-600)]">
+            <ShieldCheck className="h-6 w-6" aria-hidden />
+          </span>
         </div>
-        <form onSubmit={onSubmit} className="card p-6">
+        <div>
           <label className="label" htmlFor="code">
             Authentication code
           </label>
@@ -53,21 +52,19 @@ export default function MfaPage() {
             maxLength={6}
             required
             autoComplete="one-time-code"
+            autoFocus
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            className="input mb-6 text-center text-lg tracking-[0.5em]"
+            className="input text-center text-lg font-medium tracking-[0.5em]"
             placeholder="000000"
           />
-          {error && (
-            <p className="mb-4 alert-error">
-              {error}
-            </p>
-          )}
-          <button type="submit" disabled={loading} className="btn btn-primary w-full">
-            {loading ? "Verifying…" : "Verify"}
-          </button>
-        </form>
-      </div>
-    </main>
+        </div>
+        {error && <p className="alert-error">{error}</p>}
+        <button type="submit" disabled={loading || code.length !== 6} className="btn btn-primary w-full">
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ShieldCheck className="h-4 w-4" aria-hidden />}
+          {loading ? "Verifying…" : "Verify"}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

@@ -1,11 +1,14 @@
 import { db } from "@/db";
 import { medicalStores, storeMembers } from "@/db/schema";
-import { count, desc } from "drizzle-orm";
+import { count, desc, ne } from "drizzle-orm";
+import { Store } from "lucide-react";
 import Link from "next/link";
 import { CreateStoreForm } from "./CreateStoreForm";
+import { LimitEditor } from "./LimitEditor";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { EmptyTableRow } from "@/components/EmptyTableRow";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +17,7 @@ export default async function StoresPage() {
   const memberCounts = await db
     .select({ storeId: storeMembers.storeId, n: count() })
     .from(storeMembers)
+    .where(ne(storeMembers.status, "disabled"))
     .groupBy(storeMembers.storeId);
   const countMap = new Map(memberCounts.map((m) => [m.storeId, m.n]));
 
@@ -34,7 +38,7 @@ export default async function StoresPage() {
                   <th className="th">Name</th>
                   <th className="th">Slug</th>
                   <th className="th">Status</th>
-                  <th className="th">Members</th>
+                  <th className="th">Seats</th>
                   <th className="th">Created</th>
                 </tr>
               </thead>
@@ -53,16 +57,23 @@ export default async function StoresPage() {
                     <td className="td">
                       <StatusBadge status={s.status} />
                     </td>
-                    <td className="td">{countMap.get(s.id) ?? 0}</td>
+                    <td className="td">
+                      <LimitEditor
+                        storeId={s.id}
+                        used={countMap.get(s.id) ?? 0}
+                        limit={s.memberLimit}
+                      />
+                    </td>
                     <td className="td text-[var(--color-ink-muted)]">{formatDate(s.createdAt)}</td>
                   </tr>
                 ))}
                 {stores.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="td py-8 text-center text-[var(--color-ink-muted)]">
-                      No stores yet
-                    </td>
-                  </tr>
+                  <EmptyTableRow
+                    colSpan={5}
+                    icon={Store}
+                    title="No stores yet"
+                    hint="Create the first medical store using the form."
+                  />
                 )}
               </tbody>
             </table>

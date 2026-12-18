@@ -107,6 +107,12 @@ html {
   border-color: var(--color-brand-500);
   box-shadow: 0 0 0 3px var(--color-brand-100);
 }
+.input-icon {
+  padding-left: 2.25rem;
+}
+.input-icon-end {
+  padding-right: 2.5rem;
+}
 .input::placeholder {
   color: #98a2b3;
 }

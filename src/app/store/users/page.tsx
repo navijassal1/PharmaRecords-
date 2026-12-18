@@ -1,12 +1,14 @@
 import { db } from "@/db";
 import { storeMembers, users } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { Users } from "lucide-react";
 import { requireTenantContext } from "@/lib/tenant";
 import { AddUserForm } from "./AddUserForm";
 import { UserRowActions } from "./UserRowActions";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { EmptyTableRow } from "@/components/EmptyTableRow";
 
 export const dynamic = "force-dynamic";
 
@@ -18,12 +20,24 @@ export default async function StoreUsersPage() {
     .innerJoin(users, eq(storeMembers.userId, users.id))
     .where(eq(storeMembers.storeId, t.storeId));
 
+  const seatsUsed = rows.filter((r) => r.member.status !== "disabled").length;
+  const seatLimit = t.store.memberLimit;
+  const seatsFull = seatLimit != null && seatsUsed >= seatLimit;
+
   return (
     <div className="space-y-5">
       <Breadcrumbs items={[{ label: "Store", href: "/store" }, { label: "Users" }]} />
-      <div>
-        <h1 className="page-title">Store users</h1>
-        <p className="page-subtitle">Chemists and store admins who can access {t.store.name}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="page-title">Store users</h1>
+          <p className="page-subtitle">Chemists and store admins who can access {t.store.name}</p>
+        </div>
+        <span
+          className={`badge ${seatsFull ? "badge-red" : seatLimit != null && seatsUsed === seatLimit - 1 ? "badge-amber" : "badge-gray"}`}
+          title={seatLimit == null ? "Unlimited member seats" : "Member seats used / limit"}
+        >
+          {seatsUsed} / {seatLimit ?? "∞"} seats
+        </span>
       </div>
       <div className="grid gap-5 xl:grid-cols-[minmax(300px,380px)_1fr]">
         <AddUserForm />
@@ -54,11 +68,12 @@ export default async function StoreUsersPage() {
                   </tr>
                 ))}
                 {rows.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="td py-8 text-center text-[var(--color-ink-muted)]">
-                      No users yet — add your first chemist.
-                    </td>
-                  </tr>
+                  <EmptyTableRow
+                    colSpan={5}
+                    icon={Users}
+                    title="No users yet"
+                    hint="Add your first chemist or store admin using the form."
+                  />
                 )}
               </tbody>
             </table>

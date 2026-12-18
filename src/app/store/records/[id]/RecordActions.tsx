@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { useToast } from "@/components/toast";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useRouter } from "next/navigation";
 
 export function RecordActions({ recordId }: { recordId: string }) {
@@ -17,6 +18,7 @@ export function RecordActions({ recordId }: { recordId: string }) {
     description: "",
   });
   const [loading, setLoading] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   async function startEdit() {
     setMode("edit");
@@ -59,7 +61,7 @@ export function RecordActions({ recordId }: { recordId: string }) {
   }
 
   async function remove() {
-    if (!confirm("Soft-delete this record? It will be hidden from listings.")) return;
+    setConfirmDelete(false);
     const res = await fetch(`/api/records/${recordId}`, { method: "DELETE" });
     if (res.ok) {
       toast("success", "Record deleted");
@@ -140,12 +142,21 @@ export function RecordActions({ recordId }: { recordId: string }) {
           <Pencil className="h-4 w-4" aria-hidden />
           Edit
         </button>
-        <button onClick={remove} className="btn btn-danger" title="Soft-delete this record">
+        <button onClick={() => setConfirmDelete(true)} className="btn btn-danger" title="Soft-delete this record">
           <Trash2 className="h-4 w-4" aria-hidden />
           Delete
         </button>
       </div>
       {error && <p className="alert-error">{error}</p>}
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete this record?"
+        body="The record will be hidden from all listings and cannot be viewed. This action is audited."
+        confirmLabel="Delete record"
+        danger
+        onConfirm={remove}
+        onClose={() => setConfirmDelete(false)}
+      />
     </div>
   );
 }

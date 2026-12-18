@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { and, eq } from "drizzle-orm";
+import { and, count, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { medicalStores, storeMembers, users } from "@/db/schema";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -20,11 +20,18 @@ export default async function StoreDetailPage({
   const store = rows[0];
   if (!store) notFound();
 
-  const invited = await db
-    .select({ userId: users.id, email: users.email, role: storeMembers.role })
-    .from(storeMembers)
-    .innerJoin(users, eq(storeMembers.userId, users.id))
-    .where(and(eq(storeMembers.storeId, id), eq(storeMembers.status, "invited")));
+  const [invited, seatRows] = await Promise.all([
+    db
+      .select({ userId: users.id, email: users.email, role: storeMembers.role })
+      .from(storeMembers)
+      .innerJoin(users, eq(storeMembers.userId, users.id))
+      .where(and(eq(storeMembers.storeId, id), eq(storeMembers.status, "invited"))),
+    db
+      .select({ n: count() })
+      .from(storeMembers)
+      .where(and(eq(storeMembers.storeId, id), ne(storeMembers.status, "disabled"))),
+  ]);
+  const seatsUsed = Number(seatRows[0]?.n ?? 0);
 
   return (
     <div className="space-y-5">
@@ -41,12 +48,36 @@ export default async function StoreDetailPage({
           {store.slug} · <StatusBadge status={store.status} />
         </p>
       </div>
-      <div className="card p-5">
-        <h2 className="mb-3 font-medium">Store status</h2>
-        <StatusControls storeId={store.id} current={store.status} />
-        <p className="mt-3 text-xs text-[var(--color-ink-muted)]">
-          Suspending or closing a store immediately denies all member API access and revokes sessions.
-        </p>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="card p-5">
+          <h2 className="mb-3 font-medium">Store status</h2>
+          <StatusControls storeId={store.id} current={store.status} />
+          <p className="mt-3 text-xs text-[var(--color-ink-muted)]">
+            Suspending or closing a store immediately denies all member API access and revokes sessions.
+          </p>
+        </div>
+
+        <div className="card p-5">
+          <h2 className="mb-3 font-medium">Store info</h2>
+          <dl className="grid gap-2 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-[var(--color-ink-muted)]">Slug</dt>
+              <dd className="font-mono text-xs">{store.slug}</dd>
+            </div>
+            <div>
+              <dt className="text-[var(--color-ink-muted)]">Member limit</dt>
+              <dd>
+                {store.memberLimit == null
+                  ? "Unlimited"
+                  : `${seatsUsed} / ${store.memberLimit} seats used`}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--color-ink-muted)]">Created</dt>
+              <dd>{formatDate(store.createdAt)}</dd>
+            </div>
+          </dl>
+        </div>
       </div>
 
       <div className="card p-5">
@@ -55,20 +86,6 @@ export default async function StoreDetailPage({
           Members who haven&apos;t set a password yet. Regenerating invalidates older links.
         </p>
         <InvitedMembers users={invited} />
-      </div>
-
-      <div className="card p-5">
-        <h2 className="mb-3 font-medium">Store info</h2>
-        <dl className="grid gap-2 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-[var(--color-ink-muted)]">Slug</dt>
-            <dd className="font-mono text-xs">{store.slug}</dd>
-          </div>
-          <div>
-            <dt className="text-[var(--color-ink-muted)]">Created</dt>
-            <dd>{formatDate(store.createdAt)}</dd>
-          </div>
-        </dl>
       </div>
     </div>
   );

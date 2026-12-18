@@ -1,8 +1,10 @@
 import { db } from "@/db";
 import { auditLogs, users, medicalStores } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
+import { ScrollText } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { EmptyTableRow } from "@/components/EmptyTableRow";
 
 export const dynamic = "force-dynamic";
 
@@ -45,11 +47,12 @@ export default async function PlatformAuditLogs() {
               </tr>
             ))}
             {rows.length === 0 && (
-              <tr>
-                <td colSpan={5} className="td py-8 text-center text-[var(--color-ink-muted)]">
-                  No audit events yet
-                </td>
-              </tr>
+              <EmptyTableRow
+                colSpan={5}
+                icon={ScrollText}
+                title="No audit events yet"
+                hint="Actions across the platform will be recorded here."
+              />
             )}
           </tbody>
         </table>

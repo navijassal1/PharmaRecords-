@@ -6,6 +6,7 @@ import { handleError, requestMeta } from "@/lib/api";
 import { requireTenantContext, notFound, HttpError } from "@/lib/tenant";
 import { updateStoreUserSchema, parseBody } from "@/lib/validations";
 import { audit } from "@/lib/audit";
+import { assertSeatAvailable } from "@/lib/seats";
 
 export async function PATCH(
   req: NextRequest,
@@ -66,6 +67,10 @@ export async function PATCH(
           );
         changes.status = "disabled";
       } else {
+        // Re-activating a disabled member consumes a seat again.
+        if (row.member.status === "disabled") {
+          await assertSeatAvailable(t.store, t.storeId);
+        }
         // "active" request resolves to the correct member state:
         // - user never activated (invited) or legacy-disabled account -> "invited"
         //   (they must set a password via a fresh setup link)

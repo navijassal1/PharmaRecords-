@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardList } from "lucide-react";
 import { requireTenantContext } from "@/lib/tenant";
 import { db } from "@/db";
 import { customerRecords, users } from "@/db/schema";
@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/format";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { RecordsFilter } from "./RecordsFilter";
 import { recordScope } from "@/lib/records";
+import { EmptyTableRow } from "@/components/EmptyTableRow";
 
 export const dynamic = "force-dynamic";
 
@@ -109,14 +110,17 @@ export default async function StoreRecordsPage({
                 </td>
                 <td className="td">{r.mobileNumber}</td>
                 <td className="td text-[var(--color-ink-muted)]">{creatorEmail ?? "—"}</td>
-                <td className="td max-w-xs truncate text-[var(--color-ink-muted)]">{r.description ?? "—"}</td>
+                <td className="td max-w-xs truncate text-[var(--color-ink-muted)]" title={r.description ?? undefined}>{r.description ?? "—"}</td>
                 <td className="td text-[var(--color-ink-muted)]">{formatDate(r.createdAt)}</td>
               </tr>
             ))}
             {rows.length === 0 && (
-              <tr>
-                <td colSpan={5} className="td py-8 text-center text-[var(--color-ink-muted)]">No records found</td>
-              </tr>
+              <EmptyTableRow
+                colSpan={5}
+                icon={ClipboardList}
+                title="No records found"
+                hint={q.q || q.from || q.to ? "Try adjusting your search or filters." : "Records submitted by chemists will appear here."}
+              />
             )}
           </tbody>
         </table>

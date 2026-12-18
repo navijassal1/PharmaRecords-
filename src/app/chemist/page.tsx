@@ -5,6 +5,7 @@ import { requireTenantContext } from "@/lib/tenant";
 import Link from "next/link";
 import { FilePlus2, FileText, List, TrendingUp } from "lucide-react";
 import { Stat } from "@/components/Stat";
+import { EmptyTableRow } from "@/components/EmptyTableRow";
 import { formatDate, daysAgo } from "@/lib/format";
 import { recordScope } from "@/lib/records";
 
@@ -76,11 +77,12 @@ export default async function ChemistDashboard() {
                   </tr>
                 ))}
                 {recent.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="td py-8 text-center text-[var(--color-ink-muted)]">
-                      No records yet — submit your first one.
-                    </td>
-                  </tr>
+                  <EmptyTableRow
+                    colSpan={4}
+                    icon={FileText}
+                    title="No records yet"
+                    hint="Submit your first customer record to see it here."
+                  />
                 )}
               </tbody>
             </table>

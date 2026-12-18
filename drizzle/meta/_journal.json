@@ -8,6 +8,13 @@
       "when": 1797188404233,
       "tag": "0000_whole_madrox",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1797622397380,
+      "tag": "0001_dark_randall",
+      "breakpoints": true
     }
   ]
 }

@@ -22,6 +22,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
 const patchSchema = z.object({
   name: z.string().trim().min(2).max(150).optional(),
+  // null clears the limit (unlimited); otherwise min 1 seat — never negative.
+  memberLimit: z.number().int().min(1).max(10000).nullable().optional(),
 });
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

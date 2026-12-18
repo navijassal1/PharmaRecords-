@@ -6,12 +6,23 @@ import { useToast } from "@/components/toast";
 import { SetupLinkModal } from "@/components/SetupLinkModal";
 import { useRouter } from "next/navigation";
 
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 150);
+}
+
 export function CreateStoreForm() {
   const router = useRouter();
   const toast = useToast();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  const [slugEdited, setSlugEdited] = useState(false);
   const [adminEmail, setAdminEmail] = useState("");
+  const [memberLimit, setMemberLimit] = useState("2");
   const [error, setError] = useState<string | null>(null);
   const [setupLink, setSetupLink] = useState<string | null>(null);
   const [showLink, setShowLink] = useState(false);
@@ -29,7 +40,12 @@ export function CreateStoreForm() {
     const res = await fetch("/api/platform/stores", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, slug, adminEmail }),
+      body: JSON.stringify({
+        name,
+        slug,
+        adminEmail,
+        memberLimit: memberLimit ? Number(memberLimit) : undefined,
+      }),
     });
     const data = await res.json().catch(() => ({}));
     setLoading(false);
@@ -46,7 +62,9 @@ export function CreateStoreForm() {
     }
     setName("");
     setSlug("");
+    setSlugEdited(false);
     setAdminEmail("");
+    setMemberLimit("2");
     router.refresh();
   }
 
@@ -79,7 +97,10 @@ export function CreateStoreForm() {
             placeholder="e.g. Guru Nanak Medicals"
             required
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (!slugEdited) setSlug(slugify(e.target.value));
+            }}
             className="input"
           />
         </div>
@@ -90,9 +111,15 @@ export function CreateStoreForm() {
             placeholder="guru-nanak-medicals"
             required
             value={slug}
-            onChange={(e) => setSlug(e.target.value)}
+            onChange={(e) => {
+              setSlugEdited(true);
+              setSlug(slugify(e.target.value));
+            }}
             className="input"
           />
+          <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+            Auto-generated from the store name — edit only if needed. Must be unique.
+          </p>
         </div>
         <div>
           <label className="label" htmlFor="store-admin-email">Store admin email</label>
@@ -105,6 +132,22 @@ export function CreateStoreForm() {
             onChange={(e) => setAdminEmail(e.target.value)}
             className="input"
           />
+        </div>
+        <div>
+          <label className="label" htmlFor="store-member-limit">Member limit</label>
+          <input
+            id="store-member-limit"
+            type="number"
+            min={1}
+            max={10000}
+            required
+            value={memberLimit}
+            onChange={(e) => setMemberLimit(e.target.value)}
+            className="input"
+          />
+          <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+            Total seats including the store admin — 2 = admin + 1 chemist.
+          </p>
         </div>
       </div>
       {error && <p className="mt-3 alert-error">{error}</p>}

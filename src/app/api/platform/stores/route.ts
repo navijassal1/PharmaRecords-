@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { count, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { medicalStores, storeMembers, users } from "@/db/schema";
 import { requirePlatformAdminMfa, handleError, requestMeta, enforceRateLimit } from "@/lib/api";
@@ -17,10 +17,11 @@ export async function GET() {
     const rows = await db.select().from(medicalStores).orderBy(desc(medicalStores.createdAt)).limit(500);
     // operational metadata only — no customer data
     const counts = await db
-      .select({ storeId: storeMembers.storeId })
-      .from(storeMembers);
-    const memberCount = new Map<string, number>();
-    for (const c of counts) memberCount.set(c.storeId, (memberCount.get(c.storeId) ?? 0) + 1);
+      .select({ storeId: storeMembers.storeId, n: count() })
+      .from(storeMembers)
+      .where(ne(storeMembers.status, "disabled"))
+      .groupBy(storeMembers.storeId);
+    const memberCount = new Map<string, number>(counts.map((c) => [c.storeId, Number(c.n)]));
     return NextResponse.json({
       stores: rows.map((s) => ({ ...s, memberCount: memberCount.get(s.id) ?? 0 })),
     });
@@ -74,6 +75,8 @@ export async function POST(req: NextRequest) {
       name: data.name,
       slug: data.slug,
       status: "active",
+      // Default: 2 seats = the store admin + 1 chemist. NULL would be unlimited.
+      memberLimit: data.memberLimit ?? 2,
       createdAt: now,
       updatedAt: now,
     });

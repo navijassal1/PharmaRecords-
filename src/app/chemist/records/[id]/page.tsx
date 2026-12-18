@@ -5,6 +5,7 @@ import { findStoreRecord } from "@/lib/records";
 import { decryptAadhaar } from "@/lib/encryption";
 import { Field } from "@/components/Field";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { BillImage } from "@/components/BillImage";
 import { maskAadhaar, formatDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default async function ChemistRecordDetailPage({
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card p-6">
+          <h2 className="mb-4 font-medium">Details</h2>
           <dl className="space-y-3 text-sm">
             <Field label="Mobile" value={r.mobileNumber} />
             <Field label="Aadhaar number" value={aadhaarMasked} />
@@ -48,14 +50,7 @@ export default async function ChemistRecordDetailPage({
             <ImageIcon className="h-4 w-4 text-[var(--color-ink-muted)]" aria-hidden />
             Bill image
           </h2>
-          <a href={`/api/uploads/${r.id}`} target="_blank" rel="noreferrer" title="Open full-size bill image">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/api/uploads/${r.id}`}
-              alt={`Bill for ${r.customerName}`}
-              className="max-h-[32rem] cursor-zoom-in rounded-md border object-contain transition hover:opacity-90"
-            />
-          </a>
+          <BillImage recordId={r.id} alt={`Bill for ${r.customerName}`} />
         </div>
       </div>
     </div>

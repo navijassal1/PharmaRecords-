@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Copy, ExternalLink, RefreshCw, X } from "lucide-react";
 import { useToast } from "@/components/toast";
 
@@ -37,14 +38,17 @@ export function SetupLinkModal({
     }
   }
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Password setup link"
     >
+      <div className="flex min-h-full items-center justify-center">
       <div
         className="card w-full max-w-lg p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
@@ -114,6 +118,8 @@ export function SetupLinkModal({
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </div>,
+    document.body,
   );
 }

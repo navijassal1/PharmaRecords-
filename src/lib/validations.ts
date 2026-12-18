@@ -18,6 +18,7 @@ export const createStoreSchema = z.object({
     .max(150),
   adminEmail: emailSchema,
   adminName: z.string().trim().min(1).max(150).optional(),
+  memberLimit: z.coerce.number().int().min(1).max(10000).optional(),
 });
 
 export const updateStoreStatusSchema = z.object({

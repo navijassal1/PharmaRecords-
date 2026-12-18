@@ -1,0 +1,1 @@
+ALTER TABLE `medical_stores` ADD `member_limit` int;

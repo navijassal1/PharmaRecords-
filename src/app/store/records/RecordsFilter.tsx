@@ -45,7 +45,7 @@ export function RecordsFilter({ q, from, to, sort, pageSize }: Props) {
           name="q"
           value={term}
           placeholder="Name, mobile or Aadhaar…"
-          className="input pl-9 text-sm"
+          className="input input-icon text-sm"
           onChange={(e) => {
             setTerm(e.target.value);
             scheduleSubmit();

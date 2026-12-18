@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Stat } from "@/components/Stat";
 import { StatusBadge } from "@/components/StatusBadge";
+import { EmptyTableRow } from "@/components/EmptyTableRow";
 import { formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -95,11 +96,12 @@ export default async function PlatformDashboard() {
                   </tr>
                 ))}
                 {recentStores.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="td py-8 text-center text-[var(--color-ink-muted)]">
-                      No stores yet — create one from the Stores page.
-                    </td>
-                  </tr>
+                  <EmptyTableRow
+                    colSpan={4}
+                    icon={Store}
+                    title="No stores yet"
+                    hint="Create one from the Stores page."
+                  />
                 )}
               </tbody>
             </table>

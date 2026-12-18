@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link2, Pill, ShieldCheck, UserCheck, UserX } from "lucide-react";
 import { useToast } from "@/components/toast";
 import { SetupLinkModal } from "@/components/SetupLinkModal";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useRouter } from "next/navigation";
 
 export function UserRowActions({
@@ -22,6 +23,7 @@ export function UserRowActions({
   const [resending, setResending] = useState(false);
   const [setupLink, setSetupLink] = useState<string | null>(null);
   const [showLink, setShowLink] = useState(false);
+  const [confirmDisable, setConfirmDisable] = useState(false);
 
   async function update(body: Record<string, unknown>) {
     setLoading(true);
@@ -78,7 +80,7 @@ export function UserRowActions({
           <button
             disabled={loading}
             title="Revoke this user's access"
-            onClick={() => update({ status: "disabled" })}
+            onClick={() => setConfirmDisable(true)}
             className="btn btn-danger btn-sm"
           >
             <UserX className="h-3.5 w-3.5" aria-hidden />
@@ -126,6 +128,19 @@ export function UserRowActions({
         />
       )}
       {error && <p className="mt-1 alert-error">{error}</p>}
+      <ConfirmDialog
+        open={confirmDisable}
+        title="Disable this user?"
+        body="They will immediately lose access to this store and their active session here will be revoked."
+        confirmLabel="Disable user"
+        danger
+        busy={loading}
+        onConfirm={() => {
+          setConfirmDisable(false);
+          update({ status: "disabled" });
+        }}
+        onClose={() => setConfirmDisable(false)}
+      />
     </div>
   );
 }

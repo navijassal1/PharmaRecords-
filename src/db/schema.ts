@@ -2,6 +2,7 @@ import {
   char,
   datetime,
   index,
+  int,
   json,
   mysqlEnum,
   mysqlTable,
@@ -36,6 +37,8 @@ export const medicalStores = mysqlTable("medical_stores", {
   name: varchar("name", { length: 150 }).notNull(),
   slug: varchar("slug", { length: 150 }).notNull(),
   status: mysqlEnum("status", STORE_STATUSES).notNull().default("pending"),
+  // Max non-disabled members (admins + chemists). NULL = unlimited.
+  memberLimit: int("member_limit"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

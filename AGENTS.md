@@ -40,3 +40,13 @@ DATABASE_URL, ENCRYPTION_KEY (64-hex, outside MySQL — encrypts Cloudinary secr
 - Cloudinary API secrets encrypted at rest, never returned/logged; bill images are `type: "authenticated"` and served only via `/api/uploads/[recordId]` after record+tenant+ownership check.
 - Platform routes require `isPlatformAdmin` AND `mfaEnabled`; privileged record view requires `reason` and is audited.
 - Cloudinary SDK config is process-global — all provider calls go through the mutex in `src/lib/cloudinary/provider.ts`.
+
+### Known feature gaps (deferred — user wants these later)
+- Forgot-password: active users who lose their password are locked out; setup links only work for `invited` users. Plan: admin-assisted reset link first (reuses setup-token infra), self-service email reset later once SMTP exists.
+- No email delivery — invites/setup links are copy-paste manual; needs SMTP integration.
+- Store switcher UI: `POST /api/auth/context` exists but no UI for users with multiple memberships.
+- Session management UI (view/revoke active sessions).
+- Per-record audit/history view (audit_logs are global only).
+- Chemist records list capped at 100, no pagination.
+- Duplicate-submission warning (same customer + Aadhaar).
+- CSV export, print-friendly record view, doctor/prescription fields (domain-dependent), soft-delete retention policy.

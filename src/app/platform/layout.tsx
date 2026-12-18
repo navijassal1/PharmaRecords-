@@ -1,9 +1,6 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { getAuthContext, isPlatformAdmin } from "@/lib/auth/session";
-import { LogoutButton } from "@/components/LogoutButton";
-import { MobileNav } from "@/components/MobileNav";
-import { NavLinks } from "@/components/NavLinks";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -22,24 +19,13 @@ export default async function PlatformLayout({ children }: { children: React.Rea
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-[var(--color-line)] bg-white/80 backdrop-blur">
-        <div className="relative mx-auto flex max-w-[1440px] items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-6">
-            <Link href="/platform" className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-brand-600)] text-sm font-bold text-white">
-                M
-              </span>
-              <span className="font-semibold text-[var(--color-ink)]">Platform Console</span>
-            </Link>
-            <MobileNav links={NAV} />
-            <NavLinks links={NAV} />
-          </div>
-          <div className="flex items-center gap-3 text-sm text-[var(--color-ink-muted)]">
-            <span className="hidden sm:inline">{ctx.user.email}</span>
-            <LogoutButton />
-          </div>
-        </div>
-      </header>
+      <SiteHeader
+        homeHref="/platform"
+        logo="M"
+        title="Platform Console"
+        nav={NAV}
+        email={ctx.user.email}
+      />
       <main className="mx-auto max-w-[1440px] px-4 py-6">{children}</main>
     </div>
   );

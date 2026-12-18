@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Archive, CircleCheck, PauseCircle } from "lucide-react";
 import { useToast } from "@/components/toast";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useRouter } from "next/navigation";
 
 const NEXT: Record<string, { label: string; status: string; cls: string; hint: string }[]> = {
@@ -30,6 +31,7 @@ export function StatusControls({ storeId, current }: { storeId: string; current:
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
+  const [pending, setPending] = useState<(typeof NEXT)[string][number] | null>(null);
   const actions = NEXT[current] ?? [];
 
   async function setStatus(status: string) {
@@ -58,7 +60,7 @@ export function StatusControls({ storeId, current }: { storeId: string; current:
         <button
           key={a.status}
           disabled={loading !== null}
-          onClick={() => setStatus(a.status)}
+          onClick={() => setPending(a)}
           title={a.hint}
           className={`btn ${a.cls}`}
         >
@@ -73,6 +75,20 @@ export function StatusControls({ storeId, current }: { storeId: string; current:
         </button>
       ))}
       {error && <span className="alert-error">{error}</span>}
+      <ConfirmDialog
+        open={pending !== null}
+        title={pending ? `${pending.label} this store?` : ""}
+        body={pending?.hint}
+        confirmLabel={pending?.label ?? "Confirm"}
+        danger={pending?.status === "suspended" || pending?.status === "closed"}
+        busy={loading !== null}
+        onConfirm={() => {
+          const status = pending?.status;
+          setPending(null);
+          if (status) setStatus(status);
+        }}
+        onClose={() => setPending(null)}
+      />
     </div>
   );
 }

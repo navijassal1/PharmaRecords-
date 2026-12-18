@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FilePlus2 } from "lucide-react";
+import { FilePlus2, FileText } from "lucide-react";
 import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { customerRecords } from "@/db/schema";
@@ -7,6 +7,7 @@ import { requireTenantContext } from "@/lib/tenant";
 import { formatDate } from "@/lib/format";
 import { recordScope } from "@/lib/records";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { EmptyTableRow } from "@/components/EmptyTableRow";
 
 export const dynamic = "force-dynamic";
 
@@ -51,18 +52,27 @@ export default async function ChemistRecordsPage() {
                   </Link>
                 </td>
                 <td className="td">{r.mobileNumber}</td>
-                <td className="td max-w-xs truncate text-[var(--color-ink-muted)]">{r.description ?? "—"}</td>
+                <td className="td max-w-xs truncate text-[var(--color-ink-muted)]" title={r.description ?? undefined}>{r.description ?? "—"}</td>
                 <td className="td text-[var(--color-ink-muted)]">{formatDate(r.createdAt)}</td>
               </tr>
             ))}
             {rows.length === 0 && (
-              <tr>
-                <td colSpan={4} className="td py-8 text-center text-[var(--color-ink-muted)]">No records yet</td>
-              </tr>
+              <EmptyTableRow
+                colSpan={4}
+                icon={FileText}
+                title="No records yet"
+                hint="Submit your first customer record using the button above."
+              />
             )}
           </tbody>
         </table>
       </div>
+      {rows.length > 0 && (
+        <p className="text-sm text-[var(--color-ink-muted)]">
+          Showing {rows.length} record{rows.length === 1 ? "" : "s"}
+          {rows.length === 100 ? " (latest 100)" : ""}
+        </p>
+      )}
     </div>
   );
 }
